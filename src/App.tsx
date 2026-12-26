@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   Bus,
+  CalendarDays,
   Check,
+  FileText,
   Link2,
   Search,
   Share2,
@@ -17,11 +19,17 @@ import {
   TripLeg,
   seatMatchesQuery,
 } from './data/busData';
+import {
+  DINHO_TOUR_LOGO,
+  TRIP_BANNER_IMAGE,
+  TRIP_DATE_RANGE,
+} from './data/tripSchedule';
 import { UpperDeckMap } from './components/UpperDeckMap';
 import { LowerDeckMap } from './components/LowerDeckMap';
 import { ChangesTable } from './components/ChangesTable';
 import { PassengerList } from './components/PassengerList';
 import { SeatDetailSheet } from './components/SeatDetailSheet';
+import { TripInfoSection } from './components/TripInfoSection';
 
 type MobileDeckView = 'ambos' | 'superior' | 'inferior';
 
@@ -70,6 +78,7 @@ export default function App() {
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedSeat, setCopiedSeat] = useState<number | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [bannerFailed, setBannerFailed] = useState(false);
   const toastTimerRef = useRef<number | null>(null);
 
   const showToast = useCallback((message: string) => {
@@ -174,14 +183,20 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F4F6FA] text-[#0B1F3A]">
-      {/* TOP BAR — Clean 3-zone contract */}
-      <header className="sticky top-0 z-30 bg-[#0B1F3A] text-white border-b border-[#1B4072]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4 sm:gap-8">
+      {/* TOP BAR — Clean 3-zone contract with official Dinho Tour logo */}
+      <header className="sticky top-0 z-30 bg-[#0B1F3A]/95 backdrop-blur-md text-white border-b border-[#1B4072]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
           <a
             href="#topo"
-            className="font-display text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0"
+            aria-label="Dinho Tour — Início"
+            className="inline-flex items-center bg-white rounded-lg px-2 py-1 shadow-xs hover:opacity-95 transition-opacity shrink-0"
           >
-            {TRIP_INFO.brand}
+            <img
+              src={DINHO_TOUR_LOGO}
+              alt="Dinho Tour — Viagens entre amigos"
+              referrerPolicy="no-referrer"
+              className="h-8 sm:h-9 w-auto object-contain block"
+            />
           </a>
 
           <nav
@@ -195,6 +210,12 @@ export default function App() {
               Mapa
             </a>
             <a
+              href="#informacoes"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              Informações da Viagem
+            </a>
+            <a
               href="#alteracoes"
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
@@ -205,12 +226,6 @@ export default function App() {
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Passageiros
-            </a>
-            <a
-              href="#comodidades"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Ônibus
             </a>
           </nav>
 
@@ -234,50 +249,100 @@ export default function App() {
         </div>
       </header>
 
-      {/* HERO BANNER */}
-      <section id="topo" className="bg-[#0B1F3A] text-white pb-8 pt-6 sm:pt-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
-            <div className="max-w-3xl">
-              <p className="text-xs sm:text-sm font-medium text-[#F68148] mb-1.5">
-                {TRIP_INFO.brand}
-                <span className="mx-2 text-white/35" aria-hidden="true">·</span>
-                {TRIP_INFO.subtitle}
-              </p>
-              <h1
-                className="font-display font-extrabold tracking-tight text-white leading-[1.12]"
-                style={{ fontSize: 'clamp(1.65rem, 3.6vw, 2.65rem)', textWrap: 'balance' }}
-              >
-                {TRIP_INFO.title}
-              </h1>
-              <p className="text-sm text-[#C7D4E8] mt-2.5 leading-relaxed">
-                Consulte o número da sua poltrona e o nome de cada passageiro na viagem de ida e na viagem de volta.
-                <span className="hidden sm:inline"> Clique em qualquer poltrona para comparar os dois trechos.</span>
-              </p>
+      {/* HERO BANNER WITH REIMAGINED ARTWORK & VISUAL EFFECTS */}
+      <section
+        id="topo"
+        className="relative overflow-hidden bg-gradient-to-br from-[#07152B] via-[#0B1F3A] to-[#1B4072] text-white"
+      >
+        {/* Background artwork layer with subtle Ken Burns motion */}
+        {!bannerFailed && (
+          <img
+            src={TRIP_BANNER_IMAGE}
+            alt="Excursão Especial Brasília (Posse), Caldas Novas e Hot Park"
+            referrerPolicy="no-referrer"
+            onError={() => setBannerFailed(true)}
+            className="absolute inset-0 w-full h-full object-cover object-center hero-kenburns pointer-events-none select-none"
+          />
+        )}
+
+        {/* Measured gradient scrim for WCAG contrast over vibrant sides */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#07152B]/70 via-[#07152B]/55 to-[#07152B]/90 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(11,31,58,0.82)_0%,rgba(11,31,58,0.35)_60%,rgba(11,31,58,0.5)_100%)] pointer-events-none"
+        />
+
+        {/* Animated light shimmer sweep */}
+        <div aria-hidden="true" className="absolute inset-0 hero-shimmer pointer-events-none" />
+
+        {/* Foreground hero content */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-14 sm:pt-14 sm:pb-16">
+          <div className="max-w-3xl mx-auto text-center">
+            <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold tracking-wider uppercase text-[#FCD34D] drop-shadow-sm mb-2">
+              <span>Excursão Especial</span>
+            </p>
+
+            <h1
+              className="font-display font-extrabold tracking-tight text-white leading-[1.08] drop-shadow-md"
+              style={{ fontSize: 'clamp(1.75rem, 4.2vw, 3.1rem)', textWrap: 'balance' }}
+            >
+              Brasília (Posse)
+              <span className="block text-[#F68148] text-[0.68em] sm:text-[0.64em] font-bold mt-1">
+                Caldas Novas, Hot Park e Compras em Goiânia
+              </span>
+            </h1>
+
+            {/* Highlighted Official Travel Date */}
+            <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B1F3A]/85 border border-[#F68148]/70 backdrop-blur-xs shadow-lg">
+              <CalendarDays className="w-4 h-4 sm:w-5 sm:h-5 text-[#F68148] shrink-0" />
+              <span className="font-display text-sm sm:text-lg font-extrabold tracking-tight text-white tabular-nums">
+                {TRIP_DATE_RANGE}
+              </span>
             </div>
 
-            {/* Clean inline summary numbers (no boxed pill cards) */}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm border-t border-white/15 pt-4 lg:border-t-0 lg:pt-0 shrink-0">
-              <div>
-                <div className="text-xs text-[#C7D4E8]">Ocupadas ({leg === 'ida' ? 'Ida' : 'Volta'})</div>
-                <div className="font-display text-2xl font-extrabold tabular-nums text-white leading-tight">
+            {/* Hero action button to Trip Info & Seat stats */}
+            <div className="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <a
+                href="#informacoes"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold rounded-xl bg-[#F26522] text-white hover:bg-[#D95316] shadow-md transition-colors whitespace-nowrap"
+              >
+                <FileText className="w-4 h-4" />
+                Informações da Viagem
+              </a>
+              <a
+                href="#mapa"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white backdrop-blur-xs transition-colors whitespace-nowrap"
+              >
+                <Bus className="w-4 h-4" />
+                Ver Poltronas
+              </a>
+            </div>
+
+            {/* Clean inline summary numbers */}
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-[#E2E8F0]">
+              <span>
+                <strong className="font-display text-base sm:text-lg font-extrabold tabular-nums text-white mr-1">
                   {stats.occupied}
-                </div>
-              </div>
-              <div className="h-8 w-px bg-white/15 hidden sm:block" aria-hidden="true" />
-              <div>
-                <div className="text-xs text-[#C7D4E8]">Livres</div>
-                <div className="font-display text-2xl font-extrabold tabular-nums text-white leading-tight">
+                </strong>
+                ocupadas ({leg === 'ida' ? 'ida' : 'volta'})
+              </span>
+              <span className="text-white/35" aria-hidden="true">·</span>
+              <span>
+                <strong className="font-display text-base sm:text-lg font-extrabold tabular-nums text-white mr-1">
                   {stats.free}
-                </div>
-              </div>
-              <div className="h-8 w-px bg-white/15 hidden sm:block" aria-hidden="true" />
-              <div>
-                <div className="text-xs text-[#C7D4E8]">Total</div>
-                <div className="font-display text-2xl font-extrabold tabular-nums text-[#F68148] leading-tight">
+                </strong>
+                livres
+              </span>
+              <span className="text-white/35" aria-hidden="true">·</span>
+              <span>
+                <strong className="font-display text-base sm:text-lg font-extrabold tabular-nums text-[#F68148] mr-1">
                   {stats.total}
-                </div>
-              </div>
+                </strong>
+                poltronas
+              </span>
             </div>
           </div>
         </div>
@@ -469,6 +534,9 @@ export default function App() {
         {/* CHANGES TABLE */}
         <ChangesTable onJumpToSeat={handleJumpToSeat} />
 
+        {/* OFFICIAL TRIP INFORMATION & SCHEDULE (PDF) */}
+        <TripInfoSection />
+
         {/* FULL PASSENGER LIST */}
         <PassengerList
           activeLeg={leg}
@@ -541,11 +609,25 @@ export default function App() {
 
       {/* FOOTER */}
       <footer className="bg-[#0B1F3A] text-[#C7D4E8] border-t border-[#1B4072]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
-          <div className="text-center sm:text-left">
-            <span className="font-display font-bold text-white">{TRIP_INFO.brand}</span>
-            <span className="mx-2 text-white/30" aria-hidden="true">·</span>
-            <span>{TRIP_INFO.title}</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+          <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
+            <a
+              href="#topo"
+              aria-label="Dinho Tour — Voltar ao topo"
+              className="inline-flex items-center bg-white rounded-lg px-2 py-1 shrink-0"
+            >
+              <img
+                src={DINHO_TOUR_LOGO}
+                alt="Dinho Tour — Viagens entre amigos"
+                referrerPolicy="no-referrer"
+                className="h-7 w-auto object-contain block"
+              />
+            </a>
+            <span>
+              {TRIP_INFO.title}
+              <span className="mx-2 text-white/30" aria-hidden="true">·</span>
+              {TRIP_DATE_RANGE}
+            </span>
           </div>
           <button
             type="button"

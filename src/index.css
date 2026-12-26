@@ -52,11 +52,47 @@
   }
 }
 
+.hero-kenburns {
+  animation: hero-zoom 18s ease-in-out infinite alternate;
+}
+
+@keyframes hero-zoom {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.045);
+  }
+}
+
+.hero-shimmer {
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.14) 48%,
+    rgba(246, 129, 72, 0.18) 52%,
+    transparent 80%
+  );
+  background-size: 220% 100%;
+  animation: banner-shine 7s ease-in-out infinite;
+}
+
+@keyframes banner-shine {
+  0%, 100% {
+    background-position: 180% 0;
+  }
+  50% {
+    background-position: -80% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .seat-highlight-pulse {
+  .seat-highlight-pulse,
+  .hero-kenburns,
+  .hero-shimmer {
     animation: none;
   }
 }
