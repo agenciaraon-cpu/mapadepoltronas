@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-navy-950: #07152B;
+  --color-navy-900: #0B1F3A;
+  --color-navy-800: #122E54;
+  --color-navy-700: #1B4072;
+  --color-navy-100: #E6ECF5;
+  --color-navy-50: #F4F6FA;
+  --color-orange-600: #D95316;
+  --color-orange-500: #F26522;
+  --color-orange-400: #F68148;
+  --color-orange-100: #FDECE2;
+  --color-orange-50: #FFF7F2;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.hatch-floor {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0.14) 3px,
+    transparent 3px,
+    transparent 8px
+  );
+}
+
+.seat-highlight-pulse {
+  animation: seat-pulse 1.2s cubic-bezier(0.16, 1, 0.3, 1) 2;
+}
+
+@keyframes seat-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(242, 101, 34, 0.55);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 0 0 6px rgba(242, 101, 34, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .seat-highlight-pulse {
+    animation: none;
+  }
+}
